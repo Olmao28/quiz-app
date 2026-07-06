@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Quiz</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      color: #e2e8f0;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .progress {
+      font-size: 0.875rem;
+      color: #64748b;
+      margin-bottom: 1rem;
+    }
+
+    .question {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
+      color: #f1f5f9;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.875rem 1rem;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .option:hover {
+      border-color: #6366f1;
+      background: #1e1b4b;
+    }
+
+    .option.selected {
+      border-color: #6366f1;
+      background: #312e81;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .btn-primary {
+      background: #6366f1;
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: #4f46e5; }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .score-display {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #6366f1;
+      margin: 1rem 0 0.5rem;
+    }
+
+    .percentage {
+      font-size: 1.25rem;
+      color: #94a3b8;
+      margin-bottom: 1.5rem;
+    }
+
+    .message {
+      color: #cbd5e1;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active">
+      <h1>JavaScript Quiz</h1>
+      <p class="subtitle">
+        Test your Web Development &amp; JavaScript knowledge with 8 multiple-choice questions.
+      </p>
+      <button class="btn btn-primary" id="start-btn">Start Quiz</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="screen">
+      <p class="progress" id="progress"></p>
+      <p class="question" id="question"></p>
+      <div class="options" id="options"></div>
+      <button class="btn btn-primary" id="next-btn" disabled>Next Question</button>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results-screen" class="screen">
+      <h1>Quiz Complete!</h1>
+      <p class="score-display" id="score"></p>
+      <p class="percentage" id="percentage"></p>
+      <p class="message" id="message"></p>
+      <button class="btn btn-primary" id="restart-btn">Restart Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "What does HTML stand for?",
+        options: [
+          "Hyper Text Markup Language",
+          "High Tech Modern Language",
+          "Home Tool Markup Language",
+          "Hyperlinks and Text Markup Language"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "Which tag is used to link an external CSS file?",
+        options: ["<style>", "<css>", "<link>", "<script>"],
+        correctIndex: 2
+      },
+      {
+        question: "What is the correct way to declare a JavaScript variable?",
+        options: ["variable name;", "v name;", "let name;", "declare name;"],
+        correctIndex: 2
+      },
+      {
+        question: "Which method adds an element to the end of an array?",
+        options: ["append()", "push()", "add()", "insert()"],
+        correctIndex: 1
+      },
+      {
+        question: "What does CSS stand for?",
+        options: [
+          "Computer Style Sheets",
+          "Creative Style System",
+          "Cascading Style Sheets",
+          "Colorful Style Sheets"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "Which symbol is used for single-line comments in JavaScript?",
+        options: ["<!-- -->", "/* */", "#", "//"],
+        correctIndex: 3
+      },
+      {
+        question: "What does the DOM stand for?",
+        options: [
+          "Document Object Model",
+          "Data Object Management",
+          "Digital Output Method",
+          "Display Object Module"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "Which operator checks both value and type in JavaScript?",
+        options: ["==", "===", "=", "!="],
+        correctIndex: 1
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedIndex = null;
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultsScreen = document.getElementById("results-screen");
+    const progressEl = document.getElementById("progress");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const percentageEl = document.getElementById("percentage");
+    const messageEl = document.getElementById("message");
+
+    function showScreen(screen) {
+      [startScreen, quizScreen, resultsScreen].forEach(function (s) {
+        s.classList.remove("active");
+      });
+      screen.classList.add("active");
+    }
+
+    function startQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      selectedIndex = null;
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = quizData[currentQuestion];
+      selectedIndex = null;
+      nextBtn.disabled = true;
+
+      progressEl.textContent = "Question " + (currentQuestion + 1) + " of " + quizData.length;
+      questionEl.textContent = q.question;
+
+      optionsEl.innerHTML = "";
+      q.options.forEach(function (option, index) {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = option;
+        btn.addEventListener("click", function () {
+          selectAnswer(index);
+        });
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(index) {
+      selectedIndex = index;
+      nextBtn.disabled = false;
+
+      const buttons = optionsEl.querySelectorAll(".option");
+      buttons.forEach(function (btn, i) {
+        btn.classList.toggle("selected", i === index);
+      });
+    }
+
+    function nextQuestion() {
+      if (selectedIndex === null) return;
+
+      if (selectedIndex === quizData[currentQuestion].correctIndex) {
+        score++;
+      }
+
+      currentQuestion++;
+
+      if (currentQuestion < quizData.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      const total = quizData.length;
+      const pct = Math.round((score / total) * 100);
+
+      scoreEl.textContent = score + " / " + total;
+      percentageEl.textContent = pct + "% correct";
+
+      if (pct === 100) {
+        messageEl.textContent = "Perfect score! You know your JavaScript basics.";
+      } else if (pct >= 75) {
+        messageEl.textContent = "Great job! You've got a solid foundation.";
+      } else if (pct >= 50) {
+        messageEl.textContent = "Not bad! Keep practicing and you'll improve.";
+      } else {
+        messageEl.textContent = "Keep learning — review the basics and try again!";
+      }
+
+      showScreen(resultsScreen);
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", nextQuestion);
+    document.getElementById("restart-btn").addEventListener("click", startQuiz);
+  </script>
+</body>
+</html>
